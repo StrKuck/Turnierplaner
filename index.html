@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schul-Turnierplaner</title>
+    <!-- Google Fonts for Premium Look (Inter & Outfitters) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <header class="app-header">
+            <div class="logo-area">
+                <h1>Turnier<span class="highlight">Planer</span></h1>
+                <p class="subtitle">Professionelle Turnierverwaltung für Schulen</p>
+            </div>
+            <div class="current-tournament-display" id="current-tournament-name">
+                <!-- Will be populated by JS -->
+            </div>
+            <nav class="main-nav">
+                <button class="nav-btn special-nav-btn" onclick="openTournamentManager()">
+                    <span class="icon">📂</span> Meine Turniere
+                </button>
+                <div class="divider-vertical"
+                    style="width: 1px; height: 24px; background: rgba(255,255,255,0.2); margin: 0 10px;"></div>
+                <button class="nav-btn active" data-tab="menu">
+                    <span class="icon">⚙️</span> Menü
+                </button>
+                <button class="nav-btn" data-tab="schedule">
+                    <span class="icon">📅</span> Turnierplan
+                </button>
+                <button class="nav-btn" data-tab="standings">
+                    <span class="icon">🏆</span> Tabellen
+                </button>
+            </nav>
+        </header>
+
+        <main class="content-area">
+            <!-- Settings / Menu Section -->
+            <section id="menu" class="tab-content active">
+                <div class="card settings-card">
+                    <div class="card-header">
+                        <h2>Turnier-Einstellungen</h2>
+                        <div class="card-actions">
+                            <button id="btn-reset" class="btn secondary">Zurücksetzen</button>
+                            <button id="btn-save" class="btn primary">Speichern & Erstellen</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="placeholder-text">Hier erscheinen bald die Einstellungen für Spielfelder, Gruppen und
+                            Zeiten.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schedule Section -->
+            <section id="schedule" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Spielplan</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="placeholder-text empty-state">Bitte konfiguriere zuerst das Turnier im Menü.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Standings Section -->
+            <section id="standings" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Tabellen</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="placeholder-text empty-state">Noch keine Spiele gespielt.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
