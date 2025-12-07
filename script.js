@@ -117,7 +117,22 @@ function createDefaultState(name = "Unbenannt") {
             points: { win: 3, draw: 1, loss: 0 },
             enableFairplay: false,
             rankingCriteria: ["points", "diff", "goals"],
-            classes: ["a", "b", "c", "d"]
+            classes: ["a", "b", "c", "d"],
+            // General Tournament Rules (free text)
+            generalRules: "",
+            // Fairplay Strike System
+            fairplayViolations: [
+                { name: "Diskussion mit Schiedsrichter", strikes: 1 },
+                { name: "Meckern / Unsportliches Verhalten", strikes: 1 },
+                { name: "Beleidigung", strikes: 2 },
+                { name: "Rote Karte", strikes: 3 }
+            ],
+            fairplayPointScale: [
+                { maxStrikes: 0, points: 3 },
+                { maxStrikes: 2, points: 2 },
+                { maxStrikes: 4, points: 1 },
+                { maxStrikes: 999, points: 0 }
+            ]
         },
         groups: [
             { name: "Gruppe A", teams: ["a1", "b1", "c1", "d1"] },
@@ -306,6 +321,66 @@ function renderSettings() {
                 </div>
                 <small class="hint">Diese Klassen können den Teams zugeordnet werden.</small>
             </div>
+            <!-- General Tournament Rules -->
+            <div class="form-section">
+                <h3>📋 Allgemeine Turnierregeln</h3>
+                <div class="form-group">
+                    <label>Regeln / Hinweise (Freitext)</label>
+                    <textarea rows="4" placeholder="z.B. Jedes Spiel dauert 10 Minuten. Bei Unentschieden gibt es kein Elfmeterschießen..."
+                        onchange="updateSetting('generalRules', this.value)">${settings.generalRules || ''}</textarea>
+                    <small class="hint">Diese Regeln erscheinen auf dem gedruckten Regelblatt.</small>
+                </div>
+            </div>
+            
+            <!-- Fairplay Strike System Configuration -->
+            ${settings.enableFairplay ? `
+            <div class="form-section">
+                <h3>⚖️ Fairplay-Strich-System</h3>
+                
+                <div class="form-group">
+                    <label>Vergehen (→ Striche)</label>
+                    <div class="fairplay-rules-list">
+                        ${(settings.fairplayViolations || []).map((rule, idx) => `
+                            <div class="fairplay-rule-item">
+                                <input type="text" value="${rule.name}" 
+                                    placeholder="Vergehen"
+                                    onchange="updateFairplayViolation(${idx}, 'name', this.value)">
+                                <input type="number" value="${rule.strikes}" 
+                                    class="points-input" min="1"
+                                    onchange="updateFairplayViolation(${idx}, 'strikes', parseInt(this.value))">
+                                <span class="points-label">Strich(e)</span>
+                                <button class="btn-icon danger" onclick="removeFairplayViolation(${idx})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn-add-team" onclick="addFairplayViolation()">+ Vergehen hinzufügen</button>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="form-group">
+                    <label>Punkteskala (Striche → Fairplaypunkte)</label>
+                    <div class="fairplay-rules-list">
+                        ${(settings.fairplayPointScale || []).map((scale, idx) => `
+                            <div class="fairplay-rule-item scale-item">
+                                <span>Bis</span>
+                                <input type="number" value="${scale.maxStrikes}" 
+                                    class="points-input" min="0"
+                                    onchange="updateFairplayScale(${idx}, 'maxStrikes', parseInt(this.value))">
+                                <span>Striche →</span>
+                                <input type="number" value="${scale.points}" 
+                                    class="points-input" min="0"
+                                    onchange="updateFairplayScale(${idx}, 'points', parseInt(this.value))">
+                                <span class="points-label">Punkte</span>
+                                <button class="btn-icon danger" onclick="removeFairplayScale(${idx})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn-add-team" onclick="addFairplayScale()">+ Stufe hinzufügen</button>
+                    <small class="hint">Beispiel: 0 Striche = 3 Punkte, bis 2 Striche = 2 Punkte, etc.</small>
+                </div>
+            </div>
+            ` : ''}
 
             <!-- Templates Section (New) -->
              <div class="form-section">
@@ -384,6 +459,50 @@ function renderSettings() {
 window.updateClasses = (valueStr) => {
     state.settings.classes = valueStr.split(',').map(s => s.trim()).filter(s => s);
     renderSettings();
+};
+
+// Fairplay Violations Management
+window.updateFairplayViolation = (index, field, value) => {
+    if (!state.settings.fairplayViolations) state.settings.fairplayViolations = [];
+    if (state.settings.fairplayViolations[index]) {
+        state.settings.fairplayViolations[index][field] = value;
+        tournamentManager.save();
+    }
+};
+
+window.addFairplayViolation = () => {
+    if (!state.settings.fairplayViolations) state.settings.fairplayViolations = [];
+    state.settings.fairplayViolations.push({ name: "", strikes: 1 });
+    renderSettings();
+};
+
+window.removeFairplayViolation = (index) => {
+    if (state.settings.fairplayViolations) {
+        state.settings.fairplayViolations.splice(index, 1);
+        renderSettings();
+    }
+};
+
+// Fairplay Point Scale Management
+window.updateFairplayScale = (index, field, value) => {
+    if (!state.settings.fairplayPointScale) state.settings.fairplayPointScale = [];
+    if (state.settings.fairplayPointScale[index]) {
+        state.settings.fairplayPointScale[index][field] = value;
+        tournamentManager.save();
+    }
+};
+
+window.addFairplayScale = () => {
+    if (!state.settings.fairplayPointScale) state.settings.fairplayPointScale = [];
+    state.settings.fairplayPointScale.push({ maxStrikes: 0, points: 0 });
+    renderSettings();
+};
+
+window.removeFairplayScale = (index) => {
+    if (state.settings.fairplayPointScale) {
+        state.settings.fairplayPointScale.splice(index, 1);
+        renderSettings();
+    }
 };
 
 window.updateTeamClass = (teamName, className) => {
@@ -1391,4 +1510,588 @@ window.renameTournament = (id) => {
         renderManagerModal();
         displayCurrentTournamentName(); // Update header if it's the active one
     }
+};
+
+// --- Print Functions ---
+
+window.printSchedule = () => {
+    const { matches } = state;
+
+    if (matches.length === 0) {
+        alert("Bitte erst einen Spielplan erstellen!");
+        return;
+    }
+
+    // Create and show options modal
+    const modal = document.createElement('div');
+    modal.id = 'print-schedule-modal';
+    modal.className = 'keypad-modal center-modal';
+    modal.innerHTML = `
+        <div class="keypad-content">
+            <div class="keypad-header">
+                <h3>Spielplan drucken</h3>
+                <button class="btn-close-keypad" onclick="document.getElementById('print-schedule-modal').remove()">✕</button>
+            </div>
+            <div class="print-options-body">
+                <p style="margin-bottom: 0.5rem; font-weight: 600;">Sortierung / Ansicht wählen:</p>
+                <label class="checkbox-option"><input type="checkbox" id="sched-chrono" checked> 📅 Chronologisch (alle Spiele)</label>
+                <label class="checkbox-option"><input type="checkbox" id="sched-field"> 🏟️ Nach Spielfeld (je Feld eine Tabelle)</label>
+                <label class="checkbox-option"><input type="checkbox" id="sched-group"> 👥 Nach Gruppe (je Gruppe eine Tabelle)</label>
+                <label class="checkbox-option"><input type="checkbox" id="sched-team"> ⚽ Nach Team (alle Spiele eines Teams)</label>
+                <label class="checkbox-option"><input type="checkbox" id="sched-class"> 🏫 Nach Klasse (nur Teams einer Klasse)</label>
+                
+                <div id="class-filter-container" style="display:none; margin-top: 0.5rem;">
+                    <label>Klasse auswählen:</label>
+                    <select id="sched-class-select" style="width: 100%; padding: 0.4rem;">
+                        ${state.settings.classes.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                
+                <button class="btn primary" style="margin-top: 1rem; width: 100%;" onclick="executePrintSchedule()">
+                    🖨️ Drucken
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Show/hide class select when checkbox changes
+    document.getElementById('sched-class').addEventListener('change', (e) => {
+        document.getElementById('class-filter-container').style.display = e.target.checked ? 'block' : 'none';
+    });
+};
+
+window.executePrintSchedule = () => {
+    const { matches, settings, groups, teamClasses } = state;
+    const tournamentName = tournamentManager.data.tournaments[tournamentManager.data.activeId]?.name || "Turnier";
+
+    // Get selected options
+    const showChrono = document.getElementById('sched-chrono')?.checked ?? true;
+    const showByField = document.getElementById('sched-field')?.checked ?? false;
+    const showByGroup = document.getElementById('sched-group')?.checked ?? false;
+    const showByTeam = document.getElementById('sched-team')?.checked ?? false;
+    const showByClass = document.getElementById('sched-class')?.checked ?? false;
+    const selectedClass = document.getElementById('sched-class-select')?.value || '';
+
+    // Close modal
+    document.getElementById('print-schedule-modal')?.remove();
+
+    // Build table HTML helper
+    const buildTable = (title, matchList) => {
+        if (matchList.length === 0) return '';
+        return `
+            <h2 style="margin-top: 25px; margin-bottom: 10px; border-left: 4px solid #333; padding-left: 10px;">${title}</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Zeit</th>
+                        <th>Feld</th>
+                        <th>Gruppe</th>
+                        <th class="team-col">Team A</th>
+                        <th>:</th>
+                        <th class="team-col">Team B</th>
+                        <th class="input-cell">Ergebnis A</th>
+                        <th>:</th>
+                        <th class="input-cell">Ergebnis B</th>
+                        ${settings.enableFairplay ? '<th class="input-cell">Striche A</th><th class="input-cell">Striche B</th>' : ''}
+                    </tr>
+                </thead>
+                <tbody>
+                    ${matchList.map(m => `
+                        <tr>
+                            <td>${m.time}</td>
+                            <td>${m.field}</td>
+                            <td>${m.groupName}</td>
+                            <td class="team-col">${m.teamA}</td>
+                            <td>:</td>
+                            <td class="team-col">${m.teamB}</td>
+                            <td class="input-cell"></td>
+                            <td>:</td>
+                            <td class="input-cell"></td>
+                            ${settings.enableFairplay ? '<td class="input-cell"></td><td class="input-cell"></td>' : ''}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    };
+
+    let contentHtml = '';
+
+    // Chronological
+    if (showChrono) {
+        contentHtml += buildTable('📅 Alle Spiele (chronologisch)', matches);
+    }
+
+    // By Field
+    if (showByField) {
+        const fields = [...new Set(matches.map(m => m.field))];
+        fields.forEach(field => {
+            const fieldMatches = matches.filter(m => m.field === field);
+            contentHtml += buildTable(`🏟️ ${field}`, fieldMatches);
+        });
+    }
+
+    // By Group
+    if (showByGroup) {
+        groups.forEach(g => {
+            const groupMatches = matches.filter(m => m.groupName === g.name);
+            contentHtml += buildTable(`👥 ${g.name}`, groupMatches);
+        });
+    }
+
+    // By Team
+    if (showByTeam) {
+        const allTeams = groups.flatMap(g => g.teams);
+        allTeams.forEach(team => {
+            const teamMatches = matches.filter(m => m.teamA === team || m.teamB === team);
+            contentHtml += buildTable(`⚽ ${team}`, teamMatches);
+        });
+    }
+
+    // By Class
+    if (showByClass && selectedClass) {
+        const classTeams = groups.flatMap(g => g.teams).filter(t => teamClasses[t] === selectedClass);
+        classTeams.forEach(team => {
+            const teamMatches = matches.filter(m => m.teamA === team || m.teamB === team);
+            contentHtml += buildTable(`🏫 Klasse ${selectedClass}: ${team}`, teamMatches);
+        });
+    }
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Spielplan - ${tournamentName}</title>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { font-family: Arial, sans-serif; padding: 20px; }
+                h1 { text-align: center; margin-bottom: 5px; }
+                h2 { page-break-before: auto; }
+                .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+                th { background: #f0f0f0; font-weight: bold; }
+                .team-col { text-align: left; }
+                .input-cell { min-width: 50px; }
+                tbody tr:nth-child(even) { background: #f5f5f5; }
+                .section { page-break-inside: avoid; }
+                h2 { margin-top: 25px; margin-bottom: 10px; border-left: 4px solid #333; padding-left: 10px; }
+                @media print { 
+                    button { display: none; } 
+                }
+            </style>
+        </head>
+        <body>
+            <h1>${tournamentName}</h1>
+            <p class="subtitle">Datum: ${new Date().toLocaleDateString('de-DE')}</p>
+            
+            ${contentHtml}
+            
+            <button onclick="window.print()" style="margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer;">
+                🖨️ Drucken
+            </button>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+};
+
+
+window.printRules = () => {
+    // Create and show options modal
+    const modal = document.createElement('div');
+    modal.id = 'print-options-modal';
+    modal.className = 'keypad-modal center-modal';
+    modal.innerHTML = `
+        <div class="keypad-content">
+            <div class="keypad-header">
+                <h3>Druckoptionen wählen</h3>
+                <button class="btn-close-keypad" onclick="document.getElementById('print-options-modal').remove()">✕</button>
+            </div>
+            <div class="print-options-body">
+                <label class="checkbox-option"><input type="checkbox" id="opt-points" checked> ⚽ Punktevergabe</label>
+                <label class="checkbox-option"><input type="checkbox" id="opt-ranking" checked> 🏆 Platzierungskriterien</label>
+                ${state.settings.enableFairplay ? '<label class="checkbox-option"><input type="checkbox" id="opt-fairplay" checked> ⚖️ Fairplay-Regeln</label>' : ''}
+                <label class="checkbox-option"><input type="checkbox" id="opt-groups" checked> 👥 Gruppen & Teams</label>
+                <label class="checkbox-option"><input type="checkbox" id="opt-time" checked> ⏱️ Zeitplan</label>
+                ${state.settings.generalRules ? '<label class="checkbox-option"><input type="checkbox" id="opt-general" checked> 📋 Allgemeine Regeln</label>' : ''}
+                
+                <button class="btn primary" style="margin-top: 1rem; width: 100%;" onclick="executePrintRules()">
+                    🖨️ Drucken
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+window.executePrintRules = () => {
+    const { settings, groups } = state;
+    const tournamentName = tournamentManager.data.tournaments[tournamentManager.data.activeId]?.name || "Turnier";
+
+    // Get selected options
+    const showPoints = document.getElementById('opt-points')?.checked ?? true;
+    const showRanking = document.getElementById('opt-ranking')?.checked ?? true;
+    const showFairplay = document.getElementById('opt-fairplay')?.checked ?? false;
+    const showGroups = document.getElementById('opt-groups')?.checked ?? true;
+    const showTime = document.getElementById('opt-time')?.checked ?? true;
+    const showGeneral = document.getElementById('opt-general')?.checked ?? false;
+
+    // Close modal
+    document.getElementById('print-options-modal')?.remove();
+
+    const criteriaNames = {
+        'points': 'Punkte',
+        'diff': 'Tordifferenz',
+        'goals': 'Erzielte Tore',
+        'none': '-'
+    };
+
+    // Build fairplay scale table
+    let fairplayScaleHtml = '';
+    if (showFairplay && settings.enableFairplay && settings.fairplayPointScale) {
+        const sorted = [...settings.fairplayPointScale].sort((a, b) => a.maxStrikes - b.maxStrikes);
+        fairplayScaleHtml = sorted.map((s, i) => {
+            const prev = i > 0 ? sorted[i - 1].maxStrikes + 1 : 0;
+            let rangeText;
+            if (s.maxStrikes === 0) rangeText = '0';
+            else if (s.maxStrikes >= 999) rangeText = prev + '+';
+            else if (prev === s.maxStrikes) rangeText = String(s.maxStrikes);
+            else rangeText = prev + ' - ' + s.maxStrikes;
+            return '<tr><td>' + rangeText + '</td><td>' + s.points + ' Punkte</td></tr>';
+        }).join('');
+    }
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Regeln - ${tournamentName}</title>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { font-family: Arial, sans-serif; padding: 30px; max-width: 800px; margin: 0 auto; }
+                h1 { text-align: center; margin-bottom: 5px; border-bottom: 3px solid #333; padding-bottom: 10px; }
+                h2 { margin-top: 25px; margin-bottom: 10px; color: #333; border-left: 4px solid #333; padding-left: 10px; }
+                .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+                table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+                th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+                th { background: #f5f5f5; }
+                ul, ol { margin-left: 20px; }
+                li { margin: 5px 0; }
+                .groups-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 10px; }
+                .group-box { border: 1px solid #ccc; padding: 10px; border-radius: 5px; }
+                .group-box h3 { margin-bottom: 5px; }
+                .general-rules { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-top: 10px; white-space: pre-wrap; }
+                @media print { button { display: none; } }
+            </style>
+        </head>
+        <body>
+            <h1>📋 ${tournamentName}</h1>
+            <p class="subtitle">Turnierregeln & Modalitäten</p>
+            
+            ${showGeneral && settings.generalRules ? `
+            <h2>📋 Allgemeine Regeln</h2>
+            <div class="general-rules">${settings.generalRules}</div>
+            ` : ''}
+            
+            ${showPoints ? `
+            <h2>⚽ Punktevergabe</h2>
+            <table>
+                <tr><th>Ergebnis</th><th>Punkte</th></tr>
+                <tr><td>Sieg</td><td>${settings.points.win} Punkte</td></tr>
+                <tr><td>Unentschieden</td><td>${settings.points.draw} Punkt(e)</td></tr>
+                <tr><td>Niederlage</td><td>${settings.points.loss} Punkte</td></tr>
+            </table>
+            ` : ''}
+            
+            ${showRanking ? `
+            <h2>🏆 Platzierungskriterien</h2>
+            <ol>
+                ${settings.rankingCriteria.filter(c => c && c !== 'none').map(c => `<li>${criteriaNames[c] || c}</li>`).join('')}
+            </ol>
+            ` : ''}
+            
+            ${showFairplay && settings.enableFairplay ? `
+            <h2>⚖️ Fairplay-Strich-System</h2>
+            <p><strong>Vergehen → Striche:</strong></p>
+            <table>
+                <tr><th>Vergehen</th><th>Striche</th></tr>
+                ${(settings.fairplayViolations || []).map(r => `
+                    <tr><td>${r.name}</td><td>${r.strikes} Strich(e)</td></tr>
+                `).join('')}
+            </table>
+            <p style="margin-top: 15px;"><strong>Striche → Fairplaypunkte:</strong></p>
+            <table>
+                <tr><th>Anzahl Striche</th><th>Fairplaypunkte</th></tr>
+                ${fairplayScaleHtml}
+            </table>
+            ` : ''}
+            
+            ${showGroups ? `
+            <h2>👥 Gruppen</h2>
+            <div class="groups-grid">
+                ${groups.map(g => `
+                    <div class="group-box">
+                        <h3>${g.name}</h3>
+                        <ul>
+                            ${g.teams.map(t => `<li>${t}</li>`).join('')}
+                        </ul>
+                    </div>
+                `).join('')}
+            </div>
+            ` : ''}
+            
+            ${showTime ? `
+            <h2>⏱️ Zeitplan</h2>
+            <ul>
+                <li><strong>Startzeit:</strong> ${settings.startTime} Uhr</li>
+                <li><strong>Spielzeit:</strong> ${settings.matchDuration} Minuten</li>
+                <li><strong>Pause:</strong> ${settings.breakDuration} Minuten</li>
+                <li><strong>Spielfelder:</strong> ${settings.fieldNames.join(', ')}</li>
+            </ul>
+            ` : ''}
+            
+            <button onclick="window.print()" style="margin-top: 30px; padding: 10px 20px; font-size: 16px; cursor: pointer;">
+                🖨️ Drucken
+            </button>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+};
+
+// --- Print Standings / Results ---
+window.printStandings = () => {
+    const { matches, settings } = state;
+
+    if (!matches || matches.length === 0) {
+        alert("Noch keine Spiele vorhanden!");
+        return;
+    }
+
+    // Create and show options modal
+    const modal = document.createElement('div');
+    modal.id = 'print-standings-modal';
+    modal.className = 'keypad-modal center-modal';
+    modal.innerHTML = `
+        <div class="keypad-content">
+            <div class="keypad-header">
+                <h3>Ergebnisse drucken</h3>
+                <button class="btn-close-keypad" onclick="document.getElementById('print-standings-modal').remove()">✕</button>
+            </div>
+            <div class="print-options-body">
+                <p style="margin-bottom: 0.5rem; font-weight: 600;">Was soll gedruckt werden?</p>
+                <label class="checkbox-option"><input type="checkbox" id="stand-groups" checked> 👥 Gruppenplatzierungen</label>
+                <label class="checkbox-option"><input type="checkbox" id="stand-class-sport"> 🏆 Klassen-Wertung (Sport)</label>
+                ${settings.enableFairplay ? '<label class="checkbox-option"><input type="checkbox" id="stand-class-combined"> 📊 Klassen-Wertung (Sport + Fairplay)</label>' : ''}
+                ${settings.enableFairplay ? '<label class="checkbox-option"><input type="checkbox" id="stand-fairplay"> ⚖️ Fairplay-Wertung (Klasse)</label>' : ''}
+                
+                <button class="btn primary" style="margin-top: 1rem; width: 100%;" onclick="executePrintStandings()">
+                    🖨️ Drucken
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+window.executePrintStandings = () => {
+    const { groups, matches, settings } = state;
+    const tournamentName = tournamentManager.data.tournaments[tournamentManager.data.activeId]?.name || "Turnier";
+
+    // Get selected options
+    const showGroups = document.getElementById('stand-groups')?.checked ?? true;
+    const showClassSport = document.getElementById('stand-class-sport')?.checked ?? false;
+    const showClassCombined = document.getElementById('stand-class-combined')?.checked ?? false;
+    const showFairplay = document.getElementById('stand-fairplay')?.checked ?? false;
+
+    // Close modal
+    document.getElementById('print-standings-modal')?.remove();
+
+    let contentHtml = '';
+
+    // 1. Group Standings
+    if (showGroups) {
+        const groupStandings = {};
+        groups.forEach((g, idx) => {
+            const groupTeams = g.teams.map(name => ({ name, groupIndex: idx }));
+            const standings = calculateStandings(groupTeams);
+            assignRanks(standings, settings.rankingCriteria);
+            groupStandings[g.name] = standings;
+        });
+
+        contentHtml += '<h2 style="border-bottom: 2px solid #333; padding-bottom: 5px;">👥 Gruppenplatzierungen</h2>';
+
+        groups.forEach(g => {
+            const standings = groupStandings[g.name];
+            if (!standings || standings.length === 0) return;
+
+            contentHtml += `
+                <div class="section">
+                    <h3>${g.name}</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th class="team-col">Team</th>
+                                <th>Sp</th>
+                                <th>S</th>
+                                <th>U</th>
+                                <th>N</th>
+                                <th>Tore</th>
+                                <th>Diff</th>
+                                <th>Pkt</th>
+                                ${settings.enableFairplay ? '<th>FP</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${standings.map((t, i) => `
+                                <tr>
+                                    <td><strong>${t.rank || (i + 1)}</strong></td>
+                                    <td class="team-col">${t.name}</td>
+                                    <td>${t.played}</td>
+                                    <td>${t.won}</td>
+                                    <td>${t.drawn}</td>
+                                    <td>${t.lost}</td>
+                                    <td>${t.goalsFor}:${t.goalsAgainst}</td>
+                                    <td>${(t.goalsFor - t.goalsAgainst) > 0 ? '+' : ''}${t.goalsFor - t.goalsAgainst}</td>
+                                    <td><strong>${t.points}</strong></td>
+                                    ${settings.enableFairplay ? `<td>${t.fairplayPoints || 0}</td>` : ''}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        });
+    }
+
+    // 2. Class Sport Standings
+    if (showClassSport) {
+        const classData = calculateClassStandings();
+        const sportClassStandings = sortTeams([...classData], settings.rankingCriteria, []);
+        assignRanks(sportClassStandings, settings.rankingCriteria);
+
+        contentHtml += `
+            <div class="section">
+                <h2>🏆 Klassen-Wertung (Sport)</h2>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th class="team-col">Klasse</th><th>Teams</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr>
+                    </thead>
+                    <tbody>
+                        ${sportClassStandings.map(c => `
+                            <tr>
+                                <td>${c.rank}</td>
+                                <td class="team-col"><strong>${c.name}</strong></td>
+                                <td>${c.teamCount}</td>
+                                <td>${c.goalsFor}:${c.goalsAgainst}</td>
+                                <td>${c.goalsFor - c.goalsAgainst}</td>
+                                <td><strong>${c.points}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // 3. Class Combined Standings
+    if (showClassCombined && settings.enableFairplay) {
+        const classData = calculateClassStandings();
+        const combinedCriteria = settings.rankingCriteria.map(c => c === 'points' ? 'totalScore' : c);
+        const combinedClassStandings = sortTeams([...classData], combinedCriteria, []);
+        assignRanks(combinedClassStandings, combinedCriteria);
+
+        contentHtml += `
+            <div class="section">
+                <h2>📊 Klassen-Wertung (Sport + Fairplay)</h2>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th class="team-col">Klasse</th><th>Teams</th><th>Sport</th><th>Fair</th><th>Gesamt</th></tr>
+                    </thead>
+                    <tbody>
+                        ${combinedClassStandings.map(c => `
+                            <tr>
+                                <td>${c.rank}</td>
+                                <td class="team-col"><strong>${c.name}</strong></td>
+                                <td>${c.teamCount}</td>
+                                <td>${c.points}</td>
+                                <td>${c.fairplayPoints}</td>
+                                <td><strong>${c.totalScore}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // 4. Fairplay Class Standings
+    if (showFairplay && settings.enableFairplay) {
+        const classData = calculateClassStandings();
+        const fairplayClassStandings = [...classData].sort((a, b) => b.fairplayPoints - a.fairplayPoints);
+        assignRanks(fairplayClassStandings, ['fairplay']);
+
+        contentHtml += `
+            <div class="section">
+                <h2>⚖️ Fairplay-Wertung (Klasse)</h2>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th class="team-col">Klasse</th><th>Teams</th><th>FP-Punkte</th></tr>
+                    </thead>
+                    <tbody>
+                        ${fairplayClassStandings.map(c => `
+                            <tr>
+                                <td>${c.rank}</td>
+                                <td class="team-col"><strong>${c.name}</strong></td>
+                                <td>${c.teamCount}</td>
+                                <td><strong>${c.fairplayPoints}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Ergebnisse - ${tournamentName}</title>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { font-family: Arial, sans-serif; padding: 20px; }
+                h1 { text-align: center; margin-bottom: 5px; }
+                h2 { margin-top: 25px; margin-bottom: 10px; border-left: 4px solid #333; padding-left: 10px; }
+                h3 { margin-top: 15px; margin-bottom: 8px; color: #555; }
+                .subtitle { text-align: center; color: #666; margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+                th { background: #f0f0f0; font-weight: bold; }
+                .team-col { text-align: left; }
+                tbody tr:nth-child(even) { background: #f5f5f5; }
+                .section { page-break-inside: avoid; margin-bottom: 20px; }
+                @media print { button { display: none; } }
+            </style>
+        </head>
+        <body>
+            <h1>🏆 ${tournamentName}</h1>
+            <p class="subtitle">Ergebnisse - Stand: ${new Date().toLocaleDateString('de-DE')}</p>
+            
+            ${contentHtml}
+            
+            <button onclick="window.print()" style="margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer;">
+                🖨️ Drucken
+            </button>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
 };

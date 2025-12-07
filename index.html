@@ -49,6 +49,7 @@
                     <div class="card-header">
                         <h2>Turnier-Einstellungen</h2>
                         <div class="card-actions">
+                            <button class="btn secondary" onclick="printRules()">📜 Regeln drucken</button>
                             <button id="btn-reset" class="btn secondary">Zurücksetzen</button>
                             <button id="btn-save" class="btn primary">Speichern & Erstellen</button>
                         </div>
@@ -65,6 +66,9 @@
                 <div class="card">
                     <div class="card-header">
                         <h2>Spielplan</h2>
+                        <div class="card-actions">
+                            <button class="btn secondary" onclick="printSchedule()">🖨️ Spielplan drucken</button>
+                        </div>
                     </div>
                     <div class="card-body">
                         <p class="placeholder-text empty-state">Bitte konfiguriere zuerst das Turnier im Menü.</p>
@@ -77,6 +81,9 @@
                 <div class="card">
                     <div class="card-header">
                         <h2>Tabellen</h2>
+                        <div class="card-actions">
+                            <button class="btn secondary" onclick="printStandings()">🖨️ Ergebnisse drucken</button>
+                        </div>
                     </div>
                     <div class="card-body">
                         <p class="placeholder-text empty-state">Noch keine Spiele gespielt.</p>
