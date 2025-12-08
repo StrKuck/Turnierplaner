@@ -1644,13 +1644,13 @@ window.executePrintSchedule = () => {
                         <th>Zeit</th>
                         <th>Feld</th>
                         <th>Gruppe</th>
-                        <th class="team-col">Team A</th>
+                        <th class="team-col">Team X</th>
                         <th>:</th>
-                        <th class="team-col">Team B</th>
-                        <th class="input-cell">Ergebnis A</th>
+                        <th class="team-col">Team Y</th>
+                        <th class="input-cell">Ergebnis X</th>
                         <th>:</th>
-                        <th class="input-cell">Ergebnis B</th>
-                        ${settings.enableFairplay ? '<th class="input-cell">Striche A</th><th class="input-cell">Striche B</th>' : ''}
+                        <th class="input-cell">Ergebnis Y</th>
+                        ${settings.enableFairplay ? '<th class="input-cell">Striche X</th><th class="input-cell">Striche Y</th>' : ''}
                     </tr>
                 </thead>
                 <tbody>
