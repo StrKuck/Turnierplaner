@@ -766,7 +766,7 @@ body.nav-open .nav-backdrop {
 }
 
 /* Responsive adjustment for schedule */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .schedule-header-row {
         display: none;
     }

@@ -1022,11 +1022,11 @@ function renderSchedule() {
                     </div>
                     ${enableFairplay ? `
                         <div class="inputs fairplay-inputs">
-                            <input type="text" readonly placeholder="FA" 
+                            <input type="text" readonly placeholder="Fx" 
                                 class="input-fairplay"
                                 value="${match.fairplayA !== null ? match.fairplayA : ''}" 
                                 onclick="openKeypad(${index}, 'fairplayA')">
-                            <input type="text" readonly placeholder="FB" 
+                            <input type="text" readonly placeholder="Fy" 
                                 class="input-fairplay"
                                 value="${match.fairplayB !== null ? match.fairplayB : ''}" 
                                 onclick="openKeypad(${index}, 'fairplayB')">
