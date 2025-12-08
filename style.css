@@ -285,6 +285,39 @@ body.nav-open .nav-backdrop {
         margin: 0 -0.5rem;
         padding: 0 0.5rem;
     }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .fairplay-rule-item {
+        flex-wrap: wrap;
+    }
+
+    .fairplay-rule-item input[type="text"],
+    .fairplay-rule-item .points-input {
+        flex: 1 1 140px;
+        min-width: 140px;
+    }
+
+    .team-row {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .team-row input {
+        min-width: 160px;
+    }
+
+    .team-row .class-select,
+    .team-row select {
+        min-width: 120px;
+    }
+
+    .ranking-criteria-list {
+        gap: 0.35rem;
+    }
 }
 
 /* Content Area */
