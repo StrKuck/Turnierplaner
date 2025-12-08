@@ -157,12 +157,17 @@ const elements = {
     scheduleSection: document.getElementById('schedule'),
     standingsSection: document.getElementById('standings'),
     tabs: document.querySelectorAll('.nav-btn'),
-    tabContents: document.querySelectorAll('.tab-content')
+    tabContents: document.querySelectorAll('.tab-content'),
+    navToggle: document.getElementById('nav-toggle'),
+    navBackdrop: document.getElementById('nav-backdrop')
 };
+
+const MOBILE_BREAKPOINT = 960;
 
 document.addEventListener('DOMContentLoaded', () => {
     initTabs();
     initButtons();
+    initMobileNav();
 
     // Init Persistence
     tournamentManager.init();
@@ -196,6 +201,9 @@ function initTabs() {
             btn.classList.add('active');
             const tabId = btn.dataset.tab;
             document.getElementById(tabId).classList.add('active');
+
+            // Close mobile menu after selection
+            closeMobileNav();
         });
     });
 }
@@ -206,6 +214,34 @@ function initButtons() {
 
     const btnReset = document.getElementById('btn-reset');
     if (btnReset) btnReset.addEventListener('click', resetTournament);
+}
+
+function closeMobileNav() {
+    document.body.classList.remove('nav-open');
+    if (elements.navToggle) {
+        elements.navToggle.setAttribute('aria-expanded', 'false');
+    }
+}
+
+function toggleMobileNav() {
+    if (!elements.navToggle) return;
+    const isOpen = !document.body.classList.contains('nav-open');
+    document.body.classList.toggle('nav-open', isOpen);
+    elements.navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+function initMobileNav() {
+    if (elements.navToggle) {
+        elements.navToggle.addEventListener('click', toggleMobileNav);
+    }
+    if (elements.navBackdrop) {
+        elements.navBackdrop.addEventListener('click', closeMobileNav);
+    }
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > MOBILE_BREAKPOINT) {
+            closeMobileNav();
+        }
+    });
 }
 
 /**
