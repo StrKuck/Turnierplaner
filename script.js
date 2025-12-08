@@ -1271,6 +1271,14 @@ function renderStandings() {
                 <button class="tab-btn" onclick="switchSubTab('fairplay')">Fairplay (Klasse)</button>
             ` : ''}
         </div>
+        <select class="tab-switch-select" onchange="switchSubTabSelect(this.value)">
+            <option value="groups" selected>Gruppen</option>
+            <option value="classes">Klassen (Sport)</option>
+            ${settings.enableFairplay ? `
+                <option value="combined">Kombi (Sport+Fair)</option>
+                <option value="fairplay">Fairplay (Klasse)</option>
+            ` : ''}
+        </select>
         
         <!-- Groups View -->
         <div id="view-groups" class="sub-view active">
@@ -1382,6 +1390,14 @@ window.switchSubTab = (viewName) => {
     document.querySelectorAll('.tabs-sub .tab-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById(`view-${viewName}`).style.display = 'block';
     event.target.classList.add('active');
+};
+
+window.switchSubTabSelect = (viewName) => {
+    document.querySelectorAll('.sub-view').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.tabs-sub .tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`view-${viewName}`).style.display = 'block';
+    const btn = document.querySelector(`.tabs-sub .tab-btn[onclick*="${viewName}"]`);
+    if (btn) btn.classList.add('active');
 };
 
 function resetTournament() {
