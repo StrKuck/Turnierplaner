@@ -1293,30 +1293,32 @@ function renderStandings() {
         <div id="view-combined" class="sub-view" style="display:none">
              <div class="standings-card full-width">
                  <h3>Klassen-Wertung (Sportpunkte + Fairplay)</h3>
-                 <table class="table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th class="text-left">Klasse</th>
-                            <th>Teams</th>
-                            <th>Pkt</th>
-                            <th>Fair</th>
-                            <th class="font-bold highlight">Gesamt</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${combinedClassStandings.map((c, index) => `
+                 <div class="table-responsive">
+                     <table class="table">
+                        <thead>
                             <tr>
-                                <td>${c.rank}</td>
-                                <td class="text-left font-bold">${c.name}</td>
-                                <td>${c.teamCount}</td>
-                                <td>${c.points}</td>
-                                <td>${c.fairplayPoints}</td>
-                                <td class="font-bold highlight text-lg">${c.totalScore}</td>
+                                <th>#</th>
+                                <th class="text-left">Klasse</th>
+                                <th>Teams</th>
+                                <th>Pkt</th>
+                                <th>Fair</th>
+                                <th class="font-bold highlight">Gesamt</th>
                             </tr>
-                        `).join('')}
-                    </tbody>
-                 </table>
+                        </thead>
+                        <tbody>
+                            ${combinedClassStandings.map((c, index) => `
+                                <tr>
+                                    <td>${c.rank}</td>
+                                    <td class="text-left font-bold">${c.name}</td>
+                                    <td>${c.teamCount}</td>
+                                    <td>${c.points}</td>
+                                    <td>${c.fairplayPoints}</td>
+                                    <td class="font-bold highlight text-lg">${c.totalScore}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                     </table>
+                 </div>
             </div>
              <small class="hint center">Summe aus Sportpunkten und Fairplaypunkten der gesamten Klasse.</small>
         </div>
@@ -1339,36 +1341,38 @@ function renderTableCard(title, teams, showFairplay, fairplayOnly = false) {
     return `
         <div class="standings-card">
             <h3>${title}</h3>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th class="text-left">Team</th>
-                        <th>Sp</th>
-                        ${!fairplayOnly ? `
-                        <th>Tore</th>
-                        <th>Diff</th>
-                        <th>Pkt</th>
-                        ` : ''}
-                        ${showFairplay ? `<th class="fp-col">Fair</th>` : ''}
-                    </tr>
-                </thead>
-                <tbody>
-                    ${teams.map((team, index) => `
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
                         <tr>
-                             <td>${team.rank}</td>
-                            <td class="text-left font-bold">${team.name}</td>
-                            <td>${team.played}</td>
-                             ${!fairplayOnly ? `
-                            <td>${team.goalsFor}:${team.goalsAgainst}</td>
-                            <td>${team.goalsFor - team.goalsAgainst}</td>
-                            <td class="font-bold">${team.points}</td>
+                            <th>#</th>
+                            <th class="text-left">Team</th>
+                            <th>Sp</th>
+                            ${!fairplayOnly ? `
+                            <th>Tore</th>
+                            <th>Diff</th>
+                            <th>Pkt</th>
                             ` : ''}
-                            ${showFairplay ? `<td class="fp-col">${team.fairplayPoints}</td>` : ''}
+                            ${showFairplay ? `<th class="fp-col">Fair</th>` : ''}
                         </tr>
-                    `).join('')}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        ${teams.map((team, index) => `
+                            <tr>
+                                 <td>${team.rank}</td>
+                                <td class="text-left font-bold">${team.name}</td>
+                                <td>${team.played}</td>
+                                 ${!fairplayOnly ? `
+                                <td>${team.goalsFor}:${team.goalsAgainst}</td>
+                                <td>${team.goalsFor - team.goalsAgainst}</td>
+                                <td class="font-bold">${team.points}</td>
+                                ` : ''}
+                                ${showFairplay ? `<td class="fp-col">${team.fairplayPoints}</td>` : ''}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
         </div>
     `;
 }

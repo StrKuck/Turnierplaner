@@ -230,6 +230,19 @@ body.nav-open .nav-backdrop {
     .content-area {
         padding: 1.5rem 1.25rem;
     }
+
+    .card-header {
+        padding: 1.25rem;
+    }
+
+    .card-body {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .card-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }
 
 @media (max-width: 640px) {
@@ -243,6 +256,34 @@ body.nav-open .nav-backdrop {
 
     .logo-area .subtitle {
         font-size: 0.7rem;
+    }
+
+    .schedule-list {
+        gap: 0.75rem;
+    }
+
+    .match-row {
+        font-size: 0.95rem;
+        padding: 0.85rem 0.9rem;
+    }
+
+    .inputs input,
+    .inputs .input-score {
+        width: 48px;
+    }
+
+    .card-body {
+        padding: 1.25rem 1rem;
+    }
+
+    .standings-card table th,
+    .standings-card table td {
+        padding: 0.4rem;
+    }
+
+    .table-responsive {
+        margin: 0 -0.5rem;
+        padding: 0 0.5rem;
     }
 }
 
@@ -292,6 +333,8 @@ body.nav-open .nav-backdrop {
     justify-content: space-between;
     align-items: center;
     background: linear-gradient(to bottom, #ffffff, #fafbfc);
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .card-header h2 {
@@ -302,6 +345,12 @@ body.nav-open .nav-backdrop {
 
 .card-body {
     padding: 2rem;
+}
+
+.card-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 /* Buttons */
@@ -706,6 +755,11 @@ body.nav-open .nav-backdrop {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
     gap: 2rem;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
 }
 
 .standings-card {
